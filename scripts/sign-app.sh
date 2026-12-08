@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="${0:A:h:h}"
 APP_DIR="${1:-$ROOT_DIR/UsageBar.app}"
+PREVIOUS_APP="${2:-$APP_DIR}"
 SIGNING_IDENTITY="${USAGEBAR_CODESIGN_IDENTITY:-UsageBar Local Signing}"
 
 if [[ ! -f "$APP_DIR/Contents/MacOS/UsageBar" ]]; then
@@ -10,7 +11,10 @@ if [[ ! -f "$APP_DIR/Contents/MacOS/UsageBar" ]]; then
   exit 1
 fi
 
-PREVIOUS_REQUIREMENT="$(codesign -d -r- "$APP_DIR" 2>&1 | sed -E -n 's/^(# )?designated => //p' || true)"
+PREVIOUS_REQUIREMENT=""
+if [[ -f "$PREVIOUS_APP/Contents/MacOS/UsageBar" ]]; then
+  PREVIOUS_REQUIREMENT="$(codesign -d -r- "$PREVIOUS_APP" 2>&1 | sed -E -n 's/^(# )?designated => //p' || true)"
+fi
 
 if [[ "$SIGNING_IDENTITY" == "-" ]]; then
   if [[ "${USAGEBAR_ALLOW_ADHOC_SIGNING:-0}" != "1" ]]; then

@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test
         run: swift test
+      - name: Check safe bundle replacement
+        run: zsh ./scripts/test-build-packaging.sh
       - name: Build app bundle
         # CI validates packaging only; never install this ephemeral signer locally.
         env:
